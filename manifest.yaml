@@ -1,0 +1,9 @@
+applications:
+- name: dsm-api
+  command: npm run inspect
+  routes:
+  #Production Router
+   - route: dsm-api-prod.cfapps.br10.hana.ondemand.com
+  #DEV/QA Router
+  # - route: dsm-api.cfapps.br10.hana.ondemand.com
+  memory: 2048M
