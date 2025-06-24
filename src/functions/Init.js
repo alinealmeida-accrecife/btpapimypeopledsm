@@ -16,6 +16,19 @@ module.exports = {
             })
             return sArray
         }
+        // start - My People 2.0
+        var getDealers = (array) => {
+            const dealersSet = new Set();
+
+            array.forEach((item) => {
+                item.OICdetails.forEach((dealer) => {
+                    dealersSet.add(dealer.SINCOM);
+                });
+            });
+
+            return Array.from(dealersSet).join(',');
+        }
+        // End - My People 2.0
         try {
             const myPeopleData = await apiFunctions.checkUserOnMyPeople(userName)
             console.log(myPeopleData)
@@ -30,6 +43,9 @@ module.exports = {
             if (btpUser === undefined) {
                 var oCopy = myPeopleData.Response.User.Attributes
                 var oSend = {}
+                // start - My People 2.0
+                var oOIcs = myPeopleData.Response.User.OICs
+                // End - My People 2.0
                 oSend.userName = oCopy.USERNAME
                 oSend.name = {
                     familyName: oCopy.LASTNAME,
@@ -86,7 +102,18 @@ module.exports = {
                     lastName: oCopy.LASTNAME,
                     userType: oValue.APPLICATION.split('.')[1] === 'HQ' ? 1 : 2,
                     profile: oValue.PROFILE,
-                    dealer: oCopy.MAINSINCOM ? oCopy.MAINSINCOM : "",
+                    // start - My People 2.0
+                    //dealer: oCopy.MAINSINCOM ? oCopy.MAINSINCOM : "",
+                    dealer: (() => {
+                        if (oCopy.USERTYPE === "DEALER") {
+                            return oOIcs.length > 0 && oOIcs[0].OICdetails.length > 0
+                                ? getDealers(oOIcs)
+                                : (oCopy.MAINSINCOM || "");
+                        } else {
+                            return oCopy.MAINSINCOM || "";
+                        }
+                    })(),
+                    // end - My People 2.0
                     brand: oCopy.USERTYPE !== "DEALER" ? getBrand(oValue.HQATTRIBUTES.BRANDS) : "",
                     lastDateCheck: apiFunctions.formatarData(oDate),
                     lastTimeCheck: apiFunctions.formatarHoras(oDate),
@@ -99,6 +126,9 @@ module.exports = {
                 return { data: sender, code: 200 }
             } else {
                 var oCopy = myPeopleData.Response.User.Attributes
+                // start - My People 2.0
+                var oOIcs = myPeopleData.Response.User.OICs
+                // end - My People 2.0
                 const roles = await apiFunctions.getRoles()
                 if (!roles.value) {
                     throw (`Nenhuma Role Cadastrada na Tabela Z.`)
@@ -118,28 +148,39 @@ module.exports = {
                             throw (sender)
                         }
                         return { data: sender, code: 200 }
-                    }else{
+                    } else {
                         var oValue = myPeopleData.Response.User.Applications[0]
-                    var oDate = new Date()
-                    var oData = {
-                        userName: oCopy.USERNAME,
-                        creationDate: apiFunctions.formatarData(oDate),
-                        creationTime: apiFunctions.formatarHoras(oDate),
-                        email: String(oCopy.EMAIL).toLowerCase(),
-                        firstName: oCopy.FIRSTNAME,
-                        lastName: oCopy.LASTNAME,
-                        userType: oCopy.USERTYPE === 'DEALER' ? 2 : 1,
-                        profile: oValue.PROFILE,
-                        dealer: oCopy.MAINSINCOM ? oCopy.MAINSINCOM : "",
-                        brand: oCopy.USERTYPE !== "DEALER" ? getBrand(oValue.HQATTRIBUTES.BRANDS) : "",
-                        lastDateCheck: apiFunctions.formatarData(oDate),
-                        lastTimeCheck: apiFunctions.formatarHoras(oDate),
-                    }
-                    const sender = await apiFunctions.saveOrUpdateOnHana(oData, 1)
-                    if (!sender) {
-                        throw (sender)
-                    }
-                    return { data: sender, code: 200 }
+                        var oDate = new Date()
+                        var oData = {
+                            userName: oCopy.USERNAME,
+                            creationDate: apiFunctions.formatarData(oDate),
+                            creationTime: apiFunctions.formatarHoras(oDate),
+                            email: String(oCopy.EMAIL).toLowerCase(),
+                            firstName: oCopy.FIRSTNAME,
+                            lastName: oCopy.LASTNAME,
+                            userType: oCopy.USERTYPE === 'DEALER' ? 2 : 1,
+                            profile: oValue.PROFILE,
+                            // start - My People 2.0
+                            //dealer: oCopy.MAINSINCOM ? oCopy.MAINSINCOM : "",
+                            dealer: (() => {
+                                if (oCopy.USERTYPE === "DEALER") {
+                                    return oOIcs.length > 0
+                                        ? getDealers(oOIcs)
+                                        : (oCopy.MAINSINCOM || "");
+                                } else {
+                                    return oCopy.MAINSINCOM || "";
+                                }
+                            })(),
+                            // end - My People 2.0
+                            brand: oCopy.USERTYPE !== "DEALER" ? getBrand(oValue.HQATTRIBUTES.BRANDS) : "",
+                            lastDateCheck: apiFunctions.formatarData(oDate),
+                            lastTimeCheck: apiFunctions.formatarHoras(oDate),
+                        }
+                        const sender = await apiFunctions.saveOrUpdateOnHana(oData, 1)
+                        if (!sender) {
+                            throw (sender)
+                        }
+                        return { data: sender, code: 200 }
                     }
                 } else {
                     var oValue = myPeopleData.Response.User.Applications[0]
@@ -153,7 +194,18 @@ module.exports = {
                         lastName: oCopy.LASTNAME,
                         userType: oCopy.USERTYPE === 'DEALER' ? 2 : 1,
                         profile: oValue.PROFILE,
-                        dealer: oCopy.MAINSINCOM ? oCopy.MAINSINCOM : "",
+                        // start - My People 2.0
+                        //dealer: oCopy.MAINSINCOM ? oCopy.MAINSINCOM : "",
+                        dealer: (() => {
+                            if (oCopy.USERTYPE === "DEALER") {
+                                return oOIcs.length > 0
+                                    ? getDealers(oOIcs)
+                                    : (oCopy.MAINSINCOM || "");
+                            } else {
+                                return oCopy.MAINSINCOM || "";
+                            }
+                        })(),
+                        // end - My People 2.0
                         brand: oCopy.USERTYPE !== "DEALER" ? getBrand(oValue.HQATTRIBUTES.BRANDS) : "",
                         lastDateCheck: apiFunctions.formatarData(oDate),
                         lastTimeCheck: apiFunctions.formatarHoras(oDate),
@@ -166,20 +218,20 @@ module.exports = {
                 }
             }
         } catch (err) {
-            if(err.way === 'Create User'){
-                if(err.error.message.replace(/[^0-9]/g,"") === "409"){
+            if (err.way === 'Create User') {
+                if (err.error.message.replace(/[^0-9]/g, "") === "409") {
                     var nRetur = {
-                        code : err.error.message.replace(/[^0-9]/g, ""),
-                        message : `Ha ocurrido un error al intentar procesar su solicitud.
+                        code: err.error.message.replace(/[^0-9]/g, ""),
+                        message: `Ha ocurrido un error al intentar procesar su solicitud.
                                    Por favor, verifique con el administrador MyPeople de su concesionario que el email configurado para su usuario sea correcto y no esté siendo utilizado por otro usuario. 
                                    Si el problema persiste, póngase en contacto con mesa de ayuda. 
                                    Muchas gracias.`
                     }
 
-                }else{
+                } else {
                     var nRetur = {
-                        code : err.error.message.replace(/[^0-9]/g, ""),
-                        message : err.error.message
+                        code: err.error.message.replace(/[^0-9]/g, ""),
+                        message: err.error.message
                     }
                 }
             }
