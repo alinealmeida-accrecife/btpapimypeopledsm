@@ -2,21 +2,25 @@ const apiFunctions = require("./Function")
 
 module.exports = {
     initWay: async (userName) => {
-        var getBrand = (array) => {
-            var sArray = ""
-            array.forEach((line, i) => {
-                if (i === 0) {
-                    sArray = `${line}`
-                } else {
-                    sArray = `${sArray},${line}`
-                }
-                if (i === array.length - 1) {
-                    sArray = `${sArray},${line}`
-                }
-            })
-            return sArray
-        }
         // start - My People 2.0
+        var getBrand = (array) => {
+            const brandsSet = new Set();
+            //var sArray = ""
+            array.forEach((line, i) => {
+                //if (i === 0) {
+                //   sArray = `${line}`
+                //} else {
+                //    sArray = `${sArray},${line}`
+                //}
+                // if (i === array.length - 1) {
+                //    sArray = `${sArray},${line}`
+                //}
+                brandsSet.add(line);
+            })
+            //return sArray
+            return Array.from(brandsSet).join(',');
+        }
+        
         var getDealers = (array) => {
             const dealersSet = new Set();
 
@@ -25,8 +29,8 @@ module.exports = {
                     dealersSet.add(dealer.SINCOM);
                 });
             });
-
             return Array.from(dealersSet).join(',');
+
         }
         // End - My People 2.0
         try {
