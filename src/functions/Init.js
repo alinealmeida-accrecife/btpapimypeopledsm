@@ -168,7 +168,7 @@ module.exports = {
                             //dealer: oCopy.MAINSINCOM ? oCopy.MAINSINCOM : "",
                             dealer: (() => {
                                 if (oCopy.USERTYPE === "DEALER") {
-                                    return oOIcs.length > 0
+                                    return oOIcs.length > 0 && oOIcs[0].OICdetails.length > 0
                                         ? getDealers(oOIcs)
                                         : (oCopy.MAINSINCOM || "");
                                 } else {
@@ -202,7 +202,7 @@ module.exports = {
                         //dealer: oCopy.MAINSINCOM ? oCopy.MAINSINCOM : "",
                         dealer: (() => {
                             if (oCopy.USERTYPE === "DEALER") {
-                                return oOIcs.length > 0
+                                return oOIcs.length > 0 && oOIcs[0].OICdetails.length > 0
                                     ? getDealers(oOIcs)
                                     : (oCopy.MAINSINCOM || "");
                             } else {
