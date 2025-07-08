@@ -119,7 +119,7 @@ module.exports = {
                     })(),
                     // end - My People 2.0
                     brand: oCopy.USERTYPE !== "DEALER" ? getBrand(oValue.HQATTRIBUTES.BRANDS) : "",
-                    lastDateCheck: apiFunctions.formagittarData(oDate),
+                    lastDateCheck: apiFunctions.formatarData(oDate),
                     lastTimeCheck: apiFunctions.formatarHoras(oDate),
                 }
                 const sender = await apiFunctions.saveOrUpdateOnHana(oData, 1)
