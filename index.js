@@ -18,7 +18,12 @@ const router = {
     descargarcertificado: env.descargarcertificado,
     gestionpagodirect: env.gestionpagodirect,
     plafond: env.plafond,
-    facturas: env.facturas
+    facturas: env.facturas,
+// Begin of change by Anna Santos - 08/06/2026 - PRB0116117    
+    bloqueiosistema: env.bloqueiosistema,
+    clientemassivo: env.clientemassivo,
+    conta: env.conta
+// End of change by Anna Santos - 08/06/2026 - PRB0116117 
 }
 
 app.use(
